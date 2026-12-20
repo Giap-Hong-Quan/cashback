@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   Gift,
   Home,
+  LayoutGrid,
   LogOut,
   ShoppingBag,
   Wallet,
@@ -12,7 +13,7 @@ import { useAuth } from '../../stores/authStore';
 import { useLogoutMutation } from '../../hooks/useAuthHooks';
 import BrandLogo from '../common/BrandLogo';
 
-const NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
   { label: 'Trang chủ', to: '/', icon: Home, requiresAuth: false },
   { label: 'Ví', to: '/wallet', icon: Wallet, requiresAuth: true },
   { label: 'Đơn hàng', to: '/orders', icon: ShoppingBag, requiresAuth: true },
@@ -20,11 +21,34 @@ const NAV_ITEMS = [
   { label: 'Nhận thưởng', to: '/tasks', icon: Gift, requiresAuth: true },
 ];
 
+const MOBILE_PRIMARY_TABS = [
+  { label: 'Trang chủ', to: '/', icon: Home, requiresAuth: false },
+  { label: 'Ví', to: '/wallet', icon: Wallet, requiresAuth: true },
+  { label: 'Đơn hàng', to: '/orders', icon: ShoppingBag, requiresAuth: true },
+];
+
+const MORE_SUB_PATHS = [
+  '/more',
+  '/withdrawals',
+  '/wallet/transactions',
+  '/saved-products',
+  '/checkin',
+  '/tasks',
+  '/referrals',
+  '/profile',
+  '/notifications',
+  '/support',
+];
+
 const Navbar = () => {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const logoutMutation = useLogoutMutation();
+
+  const isMoreTabActive = MORE_SUB_PATHS.some(
+    (path) => location.pathname === path || location.pathname.startsWith(`${path}/`)
+  );
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {
     if (requiresAuth && !isAuthenticated) {
@@ -59,8 +83,8 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Menu (ẩn trên Mobile, chuyển xuống Bottom Tab Bar) */}
-          <nav className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 min-w-0">
-            {NAV_ITEMS.map((item) => {
+          <nav className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 min-w-0">
+            {DESKTOP_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.to;
               return (
@@ -68,7 +92,7 @@ const Navbar = () => {
                   key={item.to}
                   type="button"
                   onClick={() => handleNavClick(item.to, item.requiresAuth)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[13px] xl:text-[13.5px] font-semibold whitespace-nowrap transition cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 min-w-[88px] xl:min-w-[96px] px-3 xl:px-3.5 py-2 rounded-xl text-[13px] xl:text-[13.5px] font-semibold whitespace-nowrap transition cursor-pointer ${
                     isActive
                       ? 'bg-indigo-50 text-indigo-600'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
@@ -131,13 +155,13 @@ const Navbar = () => {
         </header>
       </div>
 
-      {/* Mobile Bottom Tab Bar — chuẩn app mobile */}
+      {/* Mobile Bottom Tab Bar — gọn 4 mục: Trang chủ, Ví, Đơn hàng, Khác */}
       <nav
         aria-label="Mobile Navigation"
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.12)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
-          {NAV_ITEMS.map((item) => {
+        <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
+          {MOBILE_PRIMARY_TABS.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.to;
             return (
@@ -150,15 +174,31 @@ const Navbar = () => {
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-8 h-[3px] rounded-b-full bg-gradient-to-r from-indigo-600 to-blue-600" />
+                  <span className="absolute top-0 w-9 h-[3px] rounded-b-full bg-gradient-to-r from-indigo-600 to-blue-600" />
                 )}
                 <Icon className="w-5 h-5" strokeWidth={isActive ? 2.3 : 1.9} />
-                <span className="text-[10.5px] font-semibold leading-none whitespace-nowrap">
+                <span className="text-[11px] font-semibold leading-none whitespace-nowrap">
                   {item.label}
                 </span>
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => navigate('/more')}
+            className={`relative flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              isMoreTabActive ? 'text-indigo-600' : 'text-slate-500 active:text-slate-800'
+            }`}
+          >
+            {isMoreTabActive && (
+              <span className="absolute top-0 w-9 h-[3px] rounded-b-full bg-gradient-to-r from-indigo-600 to-blue-600" />
+            )}
+            <LayoutGrid className="w-5 h-5" strokeWidth={isMoreTabActive ? 2.3 : 1.9} />
+            <span className="text-[11px] font-semibold leading-none whitespace-nowrap">
+              Khác
+            </span>
+          </button>
         </div>
       </nav>
     </>

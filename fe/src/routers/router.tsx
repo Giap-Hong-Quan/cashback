@@ -7,6 +7,7 @@ import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
 import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
 import GoogleCallbackPage from '../pages/auth/GoogleCallbackPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
+import MorePage from '../pages/more/MorePage';
 
 const NotFoundPage = () => (
   <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-900">
@@ -22,6 +23,11 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <DashboardPage />,
+  },
+  // Trang "Khác" liệt kê tất cả các mục tính năng
+  {
+    path: '/more',
+    element: <MorePage />,
   },
   {
     path: '/auth/google/callback',
