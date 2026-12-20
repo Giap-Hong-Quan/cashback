@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8faff;
+    color: #0f172a;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.auth-mesh-bg {
+  background:
+    radial-gradient(900px circle at 12% 10%, rgba(79, 70, 229, 0.11), transparent 55%),
+    radial-gradient(760px circle at 88% 85%, rgba(14, 165, 233, 0.12), transparent 55%),
+    radial-gradient(500px circle at 50% 50%, rgba(16, 185, 129, 0.05), transparent 60%),
+    #f8faff;
+}
+
+.auth-dot-grid {
+  background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.text-brand-gradient {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8faff;
+    color: #0f172a;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.auth-mesh-bg {
+  background:
+    radial-gradient(900px circle at 12% 10%, rgba(79, 70, 229, 0.11), transparent 55%),
+    radial-gradient(760px circle at 88% 85%, rgba(14, 165, 233, 0.12), transparent 55%),
+    radial-gradient(500px circle at 50% 50%, rgba(16, 185, 129, 0.05), transparent 60%),
+    #f8faff;
+}
+
+.auth-dot-grid {
+  background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.text-brand-gradient {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
