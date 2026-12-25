@@ -13,7 +13,7 @@ const GoogleButton = ({ label = 'Tiếp tục với Google' }: GoogleButtonProps
     <button
       type="button"
       onClick={handleGoogleRedirect}
-      className="w-full h-[46px] rounded-[13px] border-[1.5px] border-slate-200 bg-white text-slate-900 text-sm font-semibold inline-flex items-center justify-center gap-2.5 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer"
+      className="w-full h-[46px] rounded-[13px] border-[1.5px] border-orange-200/80 bg-white text-slate-900 text-sm font-semibold inline-flex items-center justify-center gap-2.5 shadow-xs hover:bg-orange-50/50 hover:border-orange-300 transition cursor-pointer"
     >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path

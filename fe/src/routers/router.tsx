@@ -8,11 +8,12 @@ import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
 import GoogleCallbackPage from '../pages/auth/GoogleCallbackPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import MorePage from '../pages/more/MorePage';
+import OrdersPage from '../pages/orders/OrdersPage';
 
 const NotFoundPage = () => (
-  <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-900">
+  <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#FFFAF7] text-slate-900">
     <h1 className="text-2xl font-extrabold">404 - Không tìm thấy trang</h1>
-    <Link to="/" className="text-sm font-semibold text-indigo-600 hover:underline">
+    <Link to="/" className="text-sm font-semibold text-[#EE4D2D] hover:underline">
       Quay lại trang chủ
     </Link>
   </div>
@@ -57,7 +58,17 @@ const router = createBrowserRouter([
     ],
   },
 
-  // Khu vực yêu cầu đăng nhập (sẽ gắn thêm các trang Ví, Rút tiền, Đơn hàng... ở bước sau)
+  // Khu vực yêu cầu đăng nhập (User & Admin)
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: '/orders',
+        element: <OrdersPage />,
+      },
+    ],
+  },
+
   {
     element: <ProtectedRoute allowedRoles={['ADMIN']} />,
     children: [

@@ -1,0 +1,7 @@
+.env
+be/.env
+fe/.env
+cookie.txt
+server.old.js
+product.json
+node_modules/

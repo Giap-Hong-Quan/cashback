@@ -8,6 +8,7 @@ import 'colors';
 import Logger from './utils/logging.js';
 import connectDB from './configs/db.js';
 import router from './routers/index.js';
+import { redirectShortLink } from './controllers/linkController.js';
 import { seedData } from './configs/seeData.js';
 import { swaggerDocs } from './configs/swagger.js';
 import { errorHandle } from './middlewares/errorMiddleware.js';
@@ -44,6 +45,7 @@ await connectDB();
 await seedData();
 swaggerDocs(app);
 
+app.get('/r/:code', redirectShortLink);
 app.use('/api', router);
 app.use(errorHandle);
 

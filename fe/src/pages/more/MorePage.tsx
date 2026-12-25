@@ -25,8 +25,6 @@ interface MoreMenuItem {
   description: string;
   to: string;
   icon: LucideIcon;
-  iconBg: string;
-  iconColor: string;
   requiresAuth: boolean;
 }
 
@@ -44,8 +42,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Xem số dư khả dụng & chờ duyệt',
         to: '/wallet',
         icon: Wallet,
-        iconBg: 'bg-indigo-50',
-        iconColor: 'text-indigo-600',
         requiresAuth: true,
       },
       {
@@ -53,8 +49,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Rút miễn phí về tài khoản ngân hàng',
         to: '/withdrawals',
         icon: ArrowDownToLine,
-        iconBg: 'bg-emerald-50',
-        iconColor: 'text-emerald-600',
         requiresAuth: true,
       },
       {
@@ -62,8 +56,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Lịch sử cộng tiền & giao dịch ví',
         to: '/wallet/transactions',
         icon: History,
-        iconBg: 'bg-sky-50',
-        iconColor: 'text-sky-600',
         requiresAuth: true,
       },
     ],
@@ -76,8 +68,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Theo dõi trạng thái đối soát đơn',
         to: '/orders',
         icon: ShoppingBag,
-        iconBg: 'bg-blue-50',
-        iconColor: 'text-blue-600',
         requiresAuth: true,
       },
       {
@@ -85,8 +75,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Danh sách sản phẩm quan tâm',
         to: '/saved-products',
         icon: Bookmark,
-        iconBg: 'bg-amber-50',
-        iconColor: 'text-amber-600',
         requiresAuth: true,
       },
       {
@@ -94,8 +82,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Chuỗi 7 ngày nhận thưởng vào ví',
         to: '/checkin',
         icon: CalendarCheck,
-        iconBg: 'bg-violet-50',
-        iconColor: 'text-violet-600',
         requiresAuth: true,
       },
       {
@@ -103,8 +89,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Làm nhiệm vụ, đổi mã giftcode',
         to: '/tasks',
         icon: Gift,
-        iconBg: 'bg-rose-50',
-        iconColor: 'text-rose-600',
         requiresAuth: true,
       },
       {
@@ -112,8 +96,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Nhận thêm 5% tiền hoàn từ bạn bè',
         to: '/referrals',
         icon: Users,
-        iconBg: 'bg-teal-50',
-        iconColor: 'text-teal-600',
         requiresAuth: true,
       },
     ],
@@ -126,8 +108,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Thông tin cá nhân & STK ngân hàng',
         to: '/profile',
         icon: UserCircle,
-        iconBg: 'bg-slate-100',
-        iconColor: 'text-slate-700',
         requiresAuth: true,
       },
       {
@@ -135,8 +115,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Cập nhật đơn hàng & biến động ví',
         to: '/notifications',
         icon: Bell,
-        iconBg: 'bg-orange-50',
-        iconColor: 'text-orange-600',
         requiresAuth: true,
       },
       {
@@ -144,8 +122,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Báo thiếu đơn, giải đáp thắc mắc',
         to: '/support',
         icon: Headphones,
-        iconBg: 'bg-cyan-50',
-        iconColor: 'text-cyan-600',
         requiresAuth: true,
       },
     ],
@@ -189,10 +165,10 @@ const MorePage = () => {
         <div className="space-y-4">
           {MENU_GROUPS.map((group) => (
             <section key={group.title}>
-              <h2 className="px-1.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="px-1.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#EE4D2D]/80">
                 {group.title}
               </h2>
-              <div className="bg-white/95 rounded-2xl border border-slate-100 shadow-[0_4px_16px_-10px_rgba(15,23,42,0.08)] divide-y divide-slate-100 overflow-hidden">
+              <div className="bg-white/95 rounded-2xl border border-orange-100 shadow-[0_4px_16px_-10px_rgba(238,77,45,0.1)] divide-y divide-orange-100/70 overflow-hidden">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -200,12 +176,10 @@ const MorePage = () => {
                       key={item.to}
                       type="button"
                       onClick={() => handleItemClick(item.to, item.requiresAuth)}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 active:bg-slate-100/70 transition cursor-pointer"
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-orange-50/60 active:bg-orange-100/50 transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 ${item.iconBg} ${item.iconColor}`}
-                        >
+                        <span className="w-9 h-9 rounded-xl grid place-items-center shrink-0 bg-[#FFF4EE] border border-orange-200/70 text-[#EE4D2D]">
                           <Icon className="w-[18px] h-[18px]" />
                         </span>
                         <div className="min-w-0">
@@ -217,7 +191,7 @@ const MorePage = () => {
                           </div>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-orange-300 shrink-0" />
                     </button>
                   );
                 })}
@@ -230,7 +204,7 @@ const MorePage = () => {
               type="button"
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
-              className="w-full py-3.5 rounded-2xl bg-white border border-rose-100 text-rose-600 text-sm font-bold flex items-center justify-center gap-2 shadow-xs hover:bg-rose-50/70 active:bg-rose-50 transition cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-white border border-orange-200 text-[#EE4D2D] text-sm font-bold flex items-center justify-center gap-2 shadow-xs hover:bg-orange-50 active:bg-orange-100/60 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               Đăng xuất

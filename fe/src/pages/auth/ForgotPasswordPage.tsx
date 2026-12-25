@@ -80,7 +80,7 @@ const ForgotPasswordPage = () => {
       topRightActionTo="/login"
     >
       <div className="mb-6">
-        <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 grid place-items-center mb-4">
+        <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-[#EE4D2D] grid place-items-center mb-4">
           <KeyRound className="w-5 h-5" />
         </div>
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 mb-1">
@@ -110,7 +110,7 @@ const ForgotPasswordPage = () => {
           <button
             type="submit"
             disabled={forgotMutation.isPending}
-            className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-[14.5px] font-bold shadow-lg shadow-indigo-500/35 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-[#EE4D2D] to-[#FF7337] text-white text-[14.5px] font-bold shadow-lg shadow-orange-500/30 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
           >
             {forgotMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             {forgotMutation.isPending ? 'Đang gửi mã OTP...' : 'Gửi mã OTP'}
@@ -129,7 +129,7 @@ const ForgotPasswordPage = () => {
                 type="button"
                 disabled={cooldown > 0 || forgotMutation.isPending}
                 onClick={handleResend}
-                className="text-xs font-semibold text-indigo-600 disabled:text-slate-400 cursor-pointer"
+                className="text-xs font-semibold text-[#EE4D2D] disabled:text-slate-400 cursor-pointer"
               >
                 {cooldown > 0 ? `Gửi lại (${cooldown}s)` : 'Gửi lại mã'}
               </button>
@@ -169,7 +169,7 @@ const ForgotPasswordPage = () => {
           <button
             type="submit"
             disabled={resetMutation.isPending}
-            className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-[14.5px] font-bold shadow-lg shadow-indigo-500/35 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-[#EE4D2D] to-[#FF7337] text-white text-[14.5px] font-bold shadow-lg shadow-orange-500/30 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
           >
             {resetMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             {resetMutation.isPending ? 'Đang cập nhật...' : 'Xác nhận đổi mật khẩu'}
@@ -178,17 +178,17 @@ const ForgotPasswordPage = () => {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="w-full mt-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+            className="w-full mt-3 py-2 text-xs font-semibold text-slate-500 hover:text-[#EE4D2D] cursor-pointer"
           >
             Đổi địa chỉ email khác
           </button>
         </form>
       )}
 
-      <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+      <div className="mt-6 pt-5 border-t border-orange-100 text-center">
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#EE4D2D]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Quay lại trang đăng nhập

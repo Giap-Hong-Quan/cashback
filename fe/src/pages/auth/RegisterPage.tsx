@@ -114,7 +114,7 @@ const RegisterPage = () => {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="w-full h-12 mt-1 rounded-[13px] bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-[14.5px] font-bold shadow-lg shadow-indigo-500/35 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
+          className="w-full h-12 mt-1 rounded-[13px] bg-gradient-to-r from-[#EE4D2D] to-[#FF7337] text-white text-[14.5px] font-bold shadow-lg shadow-orange-500/30 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
         >
           {registerMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
           {registerMutation.isPending ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
@@ -122,16 +122,16 @@ const RegisterPage = () => {
       </form>
 
       <div className="flex items-center gap-3 my-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-        <span className="flex-1 h-px bg-slate-200" />
+        <span className="flex-1 h-px bg-orange-100" />
         Hoặc tiếp tục với
-        <span className="flex-1 h-px bg-slate-200" />
+        <span className="flex-1 h-px bg-orange-100" />
       </div>
 
       <GoogleButton />
 
       <p className="text-center text-xs text-slate-500 mt-5 lg:hidden">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="text-indigo-600 font-bold hover:underline">
+        <Link to="/login" className="text-[#EE4D2D] font-bold hover:underline">
           Đăng nhập ngay
         </Link>
       </p>

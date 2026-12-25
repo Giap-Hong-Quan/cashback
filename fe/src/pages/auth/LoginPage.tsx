@@ -80,7 +80,7 @@ const LoginPage = () => {
           rightLabel={
             <Link
               to="/forgot-password"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+              className="text-xs font-semibold text-[#EE4D2D] hover:text-[#D73211] hover:underline"
             >
               Quên mật khẩu?
             </Link>
@@ -94,7 +94,7 @@ const LoginPage = () => {
         <button
           type="submit"
           disabled={loginMutation.isPending}
-          className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-[14.5px] font-bold shadow-lg shadow-indigo-500/35 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
+          className="w-full h-12 mt-2 rounded-[13px] bg-gradient-to-r from-[#EE4D2D] to-[#FF7337] text-white text-[14.5px] font-bold shadow-lg shadow-orange-500/30 hover:brightness-105 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
         >
           {loginMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
           {loginMutation.isPending ? 'Đang đăng nhập...' : 'Đăng nhập'}
@@ -102,16 +102,16 @@ const LoginPage = () => {
       </form>
 
       <div className="flex items-center gap-3 my-5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-        <span className="flex-1 h-px bg-slate-200" />
+        <span className="flex-1 h-px bg-orange-100" />
         Hoặc tiếp tục với
-        <span className="flex-1 h-px bg-slate-200" />
+        <span className="flex-1 h-px bg-orange-100" />
       </div>
 
       <GoogleButton />
 
       <p className="text-center text-xs text-slate-500 mt-5 lg:hidden">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="text-indigo-600 font-bold hover:underline">
+        <Link to="/register" className="text-[#EE4D2D] font-bold hover:underline">
           Đăng ký ngay
         </Link>
       </p>

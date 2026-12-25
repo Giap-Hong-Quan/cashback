@@ -29,13 +29,13 @@ const AuthInput = ({
       </div>
 
       <div
-        className={`h-[46px] rounded-xl bg-slate-50 border-[1.5px] px-3.5 flex items-center gap-2.5 transition focus-within:bg-white focus-within:ring-4 ${
+        className={`h-[46px] rounded-xl bg-[#FFF9F6] border-[1.5px] px-3.5 flex items-center gap-2.5 transition focus-within:bg-white focus-within:ring-4 ${
           error
             ? 'border-rose-400 focus-within:border-rose-500 focus-within:ring-rose-500/10'
-            : 'border-slate-200 focus-within:border-indigo-600 focus-within:ring-indigo-600/10'
+            : 'border-orange-200/80 focus-within:border-[#EE4D2D] focus-within:ring-[#EE4D2D]/12'
         }`}
       >
-        {icon && <span className="text-slate-400 shrink-0">{icon}</span>}
+        {icon && <span className="text-orange-400 shrink-0">{icon}</span>}
         <input
           type={inputType}
           className={`w-full bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400 ${className}`}
@@ -46,7 +46,7 @@ const AuthInput = ({
             type="button"
             tabIndex={-1}
             onClick={() => setShowPassword((prev) => !prev)}
-            className="text-slate-400 hover:text-slate-600 transition shrink-0 cursor-pointer"
+            className="text-orange-400 hover:text-[#EE4D2D] transition shrink-0 cursor-pointer"
             aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

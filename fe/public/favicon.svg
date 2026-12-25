@@ -1,13 +1,13 @@
 <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="cb-base" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4338CA" />
-      <stop offset="50%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#2563EB" />
+      <stop offset="0%" stop-color="#D73211" />
+      <stop offset="50%" stop-color="#EE4D2D" />
+      <stop offset="100%" stop-color="#FF7337" />
     </linearGradient>
     <linearGradient id="cb-ribbon" x1="12" y1="22" x2="35" y2="33" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399" />
-      <stop offset="100%" stop-color="#38BDF8" />
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="100%" stop-color="#FDBA74" />
     </linearGradient>
   </defs>
   <rect width="44" height="44" rx="13" fill="url(#cb-base)" />

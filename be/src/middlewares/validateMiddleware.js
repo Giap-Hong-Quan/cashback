@@ -6,6 +6,10 @@ export const validate = (schema, source = 'body') => (req, _res, next) => {
     const firstMessage = result.error.issues?.[0]?.message || 'Dữ liệu đầu vào không hợp lệ';
     return next(new ApiError(400, firstMessage));
   }
-  req[source] = result.data;
+  if (source === 'query') {
+    req.validatedQuery = result.data;
+  } else {
+    req[source] = result.data;
+  }
   return next();
 };
