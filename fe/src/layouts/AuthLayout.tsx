@@ -25,7 +25,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         <section className="hidden lg:block min-w-0">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200 text-[#EE4D2D] text-xs font-semibold shadow-sm shadow-orange-500/10 mb-5">
             <Sparkles className="w-3.5 h-3.5" />
-            Hoàn tiền tự động • Shopee, TikTok Shop, Lazada
+            HoanTienS • Hoàn tiền mua sắm Shopee tự động
           </div>
 
           <h1 className="text-[44px] leading-[1.15] font-extrabold tracking-[-0.035em] text-slate-900 mb-4">
@@ -60,13 +60,13 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
 
             <div className="ml-5 bg-white/90 backdrop-blur-md border border-orange-100 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(238,77,45,0.14)]">
               <div className="flex items-center gap-3 min-w-0">
-                <PlatformIcon platform="tiktok" />
+                <PlatformIcon platform="shopee" />
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-slate-900 truncate">
                     Nước hoa Dior Sauvage EDP 100ml
                   </div>
                   <div className="text-xs text-slate-400 mt-0.5">
-                    TikTok Shop • Đã đối soát &amp; cộng ví
+                    Shopee Yêu Thích+ • Đã đối soát &amp; cộng ví
                   </div>
                 </div>
               </div>
@@ -77,13 +77,13 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
 
             <div className="bg-white/90 backdrop-blur-md border border-orange-100 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(238,77,45,0.14)]">
               <div className="flex items-center gap-3 min-w-0">
-                <PlatformIcon platform="lazada" />
+                <PlatformIcon platform="shopee" />
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-slate-900 truncate">
                     Bàn phím cơ Keychron Q1 Pro
                   </div>
                   <div className="text-xs text-slate-400 mt-0.5">
-                    Lazada Mall • Đã đối soát &amp; cộng ví
+                    Shopee Xtra • Đã đối soát &amp; cộng ví
                   </div>
                 </div>
               </div>

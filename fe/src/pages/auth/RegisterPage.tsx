@@ -48,14 +48,7 @@ const RegisterPage = () => {
 
     registerMutation.mutate(payload, {
       onSuccess: (res) => {
-        if (isEmail && res.data.user.email) {
-          navigate('/verify-email', {
-            replace: true,
-            state: { email: res.data.user.email },
-          });
-        } else {
-          navigate(getDefaultRedirectPath(res.data.user.role), { replace: true });
-        }
+        navigate(getDefaultRedirectPath(res.data.user.role), { replace: true });
       },
     });
   };

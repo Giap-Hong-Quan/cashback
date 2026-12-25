@@ -4,6 +4,7 @@ import User from '../models/userModel.js';
 import RefreshToken from '../models/refreshTokenModel.js';
 import VerificationToken from '../models/verificationTokenModel.js';
 import { sendMail } from '../configs/nodeMailer.js';
+import { buildWelcomeEmailHtml } from '../utils/emailTemplates.js';
 import {
   generateOtp,
   generateRefCode,
@@ -59,8 +60,8 @@ const createAndSendOtp = async (user, type) => {
 
   const isReset = type === 'RESET_PASSWORD';
   const subject = isReset
-    ? '[CashBack] Mã OTP đặt lại mật khẩu'
-    : '[CashBack] Mã OTP xác minh email';
+    ? '[HoanTienS] Mã OTP đặt lại mật khẩu'
+    : '[HoanTienS] Mã OTP xác minh email';
 
   const html = `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a;">
@@ -81,6 +82,25 @@ const createAndSendOtp = async (user, type) => {
   } catch (err) {
     console.error('[Mailer] Gửi OTP thất bại:', err.message);
   }
+};
+
+const sendWelcomeEmailAsync = (user) => {
+  if (!user?.email) return;
+  const appUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const html = buildWelcomeEmailHtml({
+    fullName: user.fullName,
+    appUrl,
+  });
+
+  // Gửi nền (fire-and-forget) để không làm chậm tốc độ đăng ký / login Google
+  sendMail({
+    to: user.email,
+    subject: 'Chào mừng bạn đến với HoanTienS!',
+    html,
+    text: `Xin chào ${user.fullName || 'bạn'}, chào mừng bạn đã tạo tài khoản thành công tại HoanTienS! Truy cập ${appUrl} để bắt đầu mua sắm Shopee nhận hoàn tiền.`,
+  }).catch((err) => {
+    console.error('[WelcomeEmail] Gửi email chào mừng thất bại:', err?.message);
+  });
 };
 
 export const register = async (payload, meta) => {
@@ -117,7 +137,7 @@ export const register = async (payload, meta) => {
     (email ? email.split('@')[0] : `Thành viên ${phone.slice(-4)}`);
 
   const user = await User.create({
-    ...(email ? { email } : {}),
+    ...(email ? { email, emailVerifiedAt: new Date() } : {}),
     ...(phone ? { phone } : {}),
     passwordHash,
     fullName: defaultName,
@@ -126,7 +146,7 @@ export const register = async (payload, meta) => {
   });
 
   if (user.email) {
-    await createAndSendOtp(user, 'EMAIL_VERIFY');
+    sendWelcomeEmailAsync(user);
   }
 
   const tokens = await issueSessionTokens(user, meta);
@@ -310,6 +330,8 @@ export const googleLogin = async (payload, meta) => {
       refCode,
       referredBy,
     });
+
+    sendWelcomeEmailAsync(user);
   }
 
   const tokens = await issueSessionTokens(user, meta);

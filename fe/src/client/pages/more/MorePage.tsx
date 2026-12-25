@@ -12,13 +12,12 @@ import {
   LogOut,
   ShoppingBag,
   UserCircle,
-  Users,
   Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useAuth } from '../../stores/authStore';
-import { useLogoutMutation } from '../../hooks/useAuthHooks';
-import Navbar from '../../components/layout/Navbar';
+import { useAuth } from '../../../stores/authStore';
+import { useLogoutMutation } from '../../../hooks/useAuthHooks';
+import Navbar from '../../../components/layout/Navbar';
 
 interface MoreMenuItem {
   label: string;
@@ -89,13 +88,6 @@ const MENU_GROUPS: MoreMenuGroup[] = [
         description: 'Làm nhiệm vụ, đổi mã giftcode',
         to: '/tasks',
         icon: Gift,
-        requiresAuth: true,
-      },
-      {
-        label: 'Giới thiệu bạn bè (F1)',
-        description: 'Nhận thêm 5% tiền hoàn từ bạn bè',
-        to: '/referrals',
-        icon: Users,
         requiresAuth: true,
       },
     ],

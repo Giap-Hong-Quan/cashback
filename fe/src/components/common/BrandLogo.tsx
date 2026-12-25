@@ -56,7 +56,7 @@ const BrandLogo = ({ size = 'md', showText = true }: BrandLogoProps) => {
 
       {showText && (
         <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
-          Cash<span className="text-[#EE4D2D]">Back</span>
+          HoanTien<span className="text-[#EE4D2D]">S</span>
         </span>
       )}
     </span>

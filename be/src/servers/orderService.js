@@ -4,6 +4,7 @@ import Order from '../models/orderModel.js';
 import AffiliateLink from '../models/affiliateLinkModel.js';
 import User from '../models/userModel.js';
 import Logger from '../utils/logging.js';
+import { createNotification } from './notificationService.js';
 
 const ADDLIVETAG_CONVERSIONS_URL = 'https://addlivetag.com/api/v1/conversions.php';
 
@@ -234,9 +235,17 @@ export const upsertSyncedOrder = async (payload) => {
       completedAt: platformStatus === 'COMPLETED' ? new Date() : null,
       rawPayload,
     });
+    await createNotification({
+      userId,
+      type: 'ORDER',
+      title: `Đơn Shopee #${externalOrderId} đã được ghi nhận`,
+      message: `${created.productName} • Hoàn dự kiến +${created.cashbackAmount.toLocaleString('vi-VN')}đ.`,
+      link: '/orders',
+    });
     return { action: 'created', order: created };
   }
 
+  const prevStatus = existing.cashbackStatus;
   // Không hạ cấp đơn đã CREDITED xuống PENDING/APPROVED; nếu sàn hủy sau khi đã cộng tiền -> CLAWBACK
   let nextCashbackStatus = existing.cashbackStatus;
   if (existing.cashbackStatus === 'CREDITED') {
@@ -263,6 +272,24 @@ export const upsertSyncedOrder = async (payload) => {
   }
   existing.rawPayload = rawPayload;
   await existing.save();
+
+  if (prevStatus !== nextCashbackStatus) {
+    const statusTextMap = {
+      APPROVED: `Đơn #${externalOrderId} đã được duyệt (+${existing.cashbackAmount.toLocaleString('vi-VN')}đ)`,
+      REJECTED: `Đơn #${externalOrderId} bị từ chối/hủy (0đ hoàn tiền)`,
+      CLAWBACK: `Đơn #${externalOrderId} bị thu hồi hoàn tiền do hoàn trả hàng`,
+    };
+    const title = statusTextMap[nextCashbackStatus];
+    if (title) {
+      await createNotification({
+        userId: existing.userId,
+        type: 'ORDER',
+        title,
+        message: existing.productName,
+        link: '/orders',
+      });
+    }
+  }
 
   return { action: 'updated', order: existing };
 };

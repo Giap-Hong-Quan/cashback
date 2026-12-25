@@ -12,7 +12,7 @@ export interface TransactionItem {
   id: string;
   recordType: 'ORDER' | 'WAITING_LINK';
   code: string;
-  platform: 'shopee' | 'shopee_food' | 'tiktok_shop' | 'lazada';
+  platform: 'shopee';
   productName: string;
   productImage: string | null;
   shopName: string | null;
@@ -53,7 +53,7 @@ export interface OrdersResponseData {
 
 export interface OrdersQueryParams {
   tab?: OrderTabKey;
-  platform?: 'shopee' | 'shopee_food' | 'tiktok_shop' | 'lazada';
+  platform?: 'shopee';
   search?: string;
   page?: number;
   limit?: number;

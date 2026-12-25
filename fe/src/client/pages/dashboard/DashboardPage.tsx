@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {
@@ -13,7 +13,6 @@ import {
   Link2,
   Loader2,
   Lock,
-  MailWarning,
   ShoppingBag,
   ShoppingCart,
   Sparkles,
@@ -21,25 +20,25 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react';
-import { useAuth } from '../../stores/authStore';
-import Navbar from '../../components/layout/Navbar';
-import PlatformIcon from '../../components/common/PlatformIcon';
+import { useAuth } from '../../../stores/authStore';
+import Navbar from '../../../components/layout/Navbar';
+import PlatformIcon from '../../../components/common/PlatformIcon';
 import {
   useConvertLinkMutation,
   useMyLinksQuery,
   usePreviewLinkMutation,
-} from '../../hooks/useLinkHooks';
+} from '../../../hooks/useLinkHooks';
 import type {
   ConvertedLinkItem,
   ProductOfferMetadata,
-} from '../../types/link.types';
+} from '../../../types/link.types';
 
 const PENDING_LINK_KEY = 'cashback_pending_product_link';
 
 const formatVnd = (amount: number) => `${Math.floor(amount).toLocaleString('vi-VN')}đ`;
 
 const DashboardPage = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -142,24 +141,6 @@ const DashboardPage = () => {
   return (
     <div className="auth-mesh-bg min-h-screen flex flex-col">
       <Navbar />
-
-      {/* Nhắc xác minh email nếu đã login nhưng chưa verify */}
-      {isAuthenticated && user?.email && !user.emailVerified && (
-        <div className="w-full max-w-[820px] mx-auto px-4 sm:px-8 mt-5">
-          <div className="rounded-2xl bg-orange-50 border border-orange-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-orange-950">
-              <MailWarning className="w-4 h-4 text-[#EE4D2D] shrink-0" />
-              <span>Email {user.email} chưa được xác minh.</span>
-            </div>
-            <Link
-              to="/verify-email"
-              className="text-xs font-bold text-white bg-[#EE4D2D] hover:bg-[#D73211] px-3 py-1.5 rounded-lg transition"
-            >
-              Xác minh ngay →
-            </Link>
-          </div>
-        </div>
-      )}
 
       {/* Main Hero + Link Converter */}
       <main className="flex-1 w-full max-w-[1180px] mx-auto px-4 sm:px-8 pt-8 sm:pt-14 pb-24 lg:pb-16">

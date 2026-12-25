@@ -1,16 +1,29 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {
+  Bell,
   CalendarCheck,
+  ChevronDown,
   Gift,
+  History,
   Home,
   LayoutGrid,
   LogOut,
+  ShieldCheck,
   ShoppingBag,
+  User,
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../stores/authStore';
 import { useLogoutMutation } from '../../hooks/useAuthHooks';
+import {
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+  useNotificationsQuery,
+} from '../../hooks/useNotificationHooks';
+import type { NotificationItem } from '../../types/notification.types';
 import BrandLogo from '../common/BrandLogo';
 
 const DESKTOP_NAV_ITEMS = [
@@ -40,17 +53,68 @@ const MORE_SUB_PATHS = [
   '/support',
 ];
 
+const USER_DROPDOWN_ITEMS = [
+  { label: 'Ví của tôi', to: '/wallet', icon: LayoutGrid },
+  { label: 'Cấu hình hồ sơ', to: '/profile', icon: User },
+  { label: 'Lịch sử hoàn tiền', to: '/orders', icon: History },
+];
+
 const Navbar = () => {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const logoutMutation = useLogoutMutation();
 
+  const [openMenu, setOpenMenu] = useState<'none' | 'notifications' | 'user'>('none');
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  const { data: notifData } = useNotificationsQuery(Boolean(isAuthenticated && user), 15);
+  const markReadMutation = useMarkNotificationReadMutation();
+  const markAllReadMutation = useMarkAllNotificationsReadMutation();
+
+  const notifications = notifData?.items ?? [];
+  const unreadCount = notifData?.unreadCount ?? 0;
+
+  const handleNotificationClick = (item: NotificationItem) => {
+    if (!item.isRead) {
+      markReadMutation.mutate(item.id);
+    }
+    setOpenMenu('none');
+    if (item.link) {
+      navigate(item.link);
+    }
+  };
+
   const isMoreTabActive = MORE_SUB_PATHS.some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`)
   );
 
+  // Đóng dropdown khi bấm ra ngoài hoặc nhấn Escape
+  useEffect(() => {
+    if (openMenu === 'none') return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (actionsRef.current && !actionsRef.current.contains(event.target as Node)) {
+        setOpenMenu('none');
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenMenu('none');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu]);
+
   const handleNavClick = (to: string, requiresAuth: boolean) => {
+    setOpenMenu('none');
     if (requiresAuth && !isAuthenticated) {
       toast('Vui lòng đăng nhập để sử dụng tính năng này', { icon: '🔒' });
       navigate('/login', { state: { from: { pathname: to } } });
@@ -60,6 +124,7 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
+    setOpenMenu('none');
     logoutMutation.mutate(undefined, {
       onSettled: () => {
         navigate('/', { replace: true });
@@ -67,15 +132,15 @@ const Navbar = () => {
     });
   };
 
-  const initials = (user?.fullName || user?.email || user?.phone || 'U')
-    .trim()
-    .slice(0, 2)
-    .toUpperCase();
+  const displayName = user?.fullName || user?.email || user?.phone || 'Thành viên';
+  const displaySub = user?.email || user?.phone || '';
+  const avatarLetter = displayName.trim().charAt(0).toUpperCase() || 'U';
+  const roleLabel = user?.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên';
 
   return (
     <>
       {/* Top Navbar — luôn gọn 1 hàng trên cả Mobile và Desktop */}
-      <div className="relative z-20 w-full max-w-[1260px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
+      <div className="relative z-30 w-full max-w-[1260px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
         <header className="bg-white/95 backdrop-blur-md border border-orange-100 rounded-2xl sm:rounded-[18px] px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2 shadow-[0_8px_28px_-12px_rgba(238,77,45,0.12)]">
           {/* Brand */}
           <Link to="/" className="shrink-0">
@@ -105,31 +170,188 @@ const Navbar = () => {
             })}
           </nav>
 
-          {/* Right Auth / User Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right Auth / Notification + User Dropdown */}
+          <div ref={actionsRef} className="relative flex items-center gap-2 shrink-0">
             {isAuthenticated && user ? (
               <>
-                <div className="flex items-center gap-1.5 bg-[#FFF4EE] border border-orange-200/80 text-[#EE4D2D] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-extrabold tabular-nums">
-                  <span className="w-2 h-2 rounded-full bg-[#EE4D2D]" />
-                  0đ
-                </div>
-                <div className="flex items-center gap-2 p-0.5 sm:pl-1 sm:pr-2 sm:py-1 rounded-xl bg-orange-50/70 border border-orange-100">
-                  <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#EE4D2D] to-[#FF7337] text-white text-xs font-bold grid place-items-center">
-                    {initials}
-                  </span>
-                  <span className="hidden xl:inline text-xs font-semibold text-slate-700 max-w-[120px] truncate">
-                    {user.fullName || user.email || user.phone}
-                  </span>
-                </div>
+                {/* Nút Chuông Thông báo */}
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  disabled={logoutMutation.isPending}
-                  className="p-2 rounded-xl border border-orange-200/80 text-slate-500 hover:text-[#EE4D2D] hover:bg-orange-50 hover:border-orange-300 transition cursor-pointer"
-                  title="Đăng xuất"
+                  aria-label="Thông báo"
+                  onClick={() =>
+                    setOpenMenu((prev) => (prev === 'notifications' ? 'none' : 'notifications'))
+                  }
+                  className={`relative w-10 h-10 rounded-xl border bg-white grid place-items-center transition cursor-pointer ${
+                    openMenu === 'notifications'
+                      ? 'border-[#EE4D2D] bg-orange-50/70 text-[#EE4D2D]'
+                      : 'border-slate-200/90 text-slate-600 hover:border-orange-200 hover:bg-orange-50/50 hover:text-[#EE4D2D]'
+                  }`}
                 >
-                  <LogOut className="w-4 h-4" />
+                  <Bell className="w-[18px] h-[18px]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EE4D2D] text-white text-[10.5px] font-extrabold grid place-items-center ring-2 ring-white tabular-nums">
+                      {unreadCount}
+                    </span>
+                  )}
                 </button>
+
+                {/* Nút Menu Người dùng */}
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu((prev) => (prev === 'user' ? 'none' : 'user'))}
+                  className={`h-10 pl-1.5 pr-2.5 rounded-xl border bg-white flex items-center gap-2.5 transition cursor-pointer ${
+                    openMenu === 'user'
+                      ? 'border-[#EE4D2D] ring-2 ring-[#EE4D2D]/10'
+                      : 'border-slate-200/90 hover:border-orange-200 hover:bg-orange-50/40'
+                  }`}
+                >
+                  <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#EE4D2D] to-[#FF7337] text-white text-xs font-extrabold grid place-items-center shrink-0 shadow-xs">
+                    {avatarLetter}
+                  </span>
+                  <div className="hidden sm:block text-left leading-tight">
+                    <div className="text-[13px] font-bold text-slate-900 max-w-[130px] truncate">
+                      {displayName}
+                    </div>
+                    <div className="text-[11px] font-medium text-slate-400">{roleLabel}</div>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#EE4D2D] shrink-0 transition-transform duration-200 ${
+                      openMenu === 'user' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Popover Thông báo */}
+                {openMenu === 'notifications' && (
+                  <div className="absolute right-0 top-[calc(100%+10px)] w-[310px] sm:w-[350px] rounded-2xl bg-white border border-orange-100 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.18)] overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-orange-100/80 flex items-center justify-between">
+                      <span className="text-sm font-extrabold text-slate-900">
+                        Thông báo {unreadCount > 0 && `(${unreadCount})`}
+                      </span>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          disabled={markAllReadMutation.isPending}
+                          onClick={() => markAllReadMutation.mutate()}
+                          className="text-[11.5px] font-semibold text-[#EE4D2D] hover:underline cursor-pointer disabled:opacity-50"
+                        >
+                          Đánh dấu đã đọc
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-[360px] overflow-y-auto p-2.5 space-y-1.5">
+                      {notifications.length === 0 ? (
+                        <div className="py-8 text-center text-xs text-slate-400">
+                          Chưa có thông báo nào. Khi bạn điểm danh, có đơn mới hoặc rút tiền,
+                          thông báo sẽ hiện tại đây.
+                        </div>
+                      ) : (
+                        notifications.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleNotificationClick(item)}
+                            className={`w-full p-3 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                              !item.isRead
+                                ? 'bg-[#FFF7F2] border-orange-200/80 hover:bg-orange-50'
+                                : 'bg-white border-slate-100 hover:bg-slate-50/80'
+                            }`}
+                          >
+                            <span
+                              className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                                !item.isRead ? 'bg-[#EE4D2D]' : 'bg-slate-300'
+                              }`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold text-slate-900 leading-snug">
+                                {item.title}
+                              </div>
+                              <p className="text-[11.5px] text-slate-500 mt-0.5 leading-relaxed line-clamp-2">
+                                {item.message}
+                              </p>
+                              <span className="block text-[10.5px] text-slate-400 mt-1 tabular-nums">
+                                {dayjs(item.createdAt).format('DD/MM/YYYY HH:mm')}
+                              </span>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Popover Menu Tài khoản */}
+                {openMenu === 'user' && (
+                  <div className="absolute right-0 top-[calc(100%+10px)] w-[264px] rounded-2xl bg-white border border-orange-100 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.18)] overflow-hidden z-50">
+                    {/* User Info Header */}
+                    <div className="px-4 py-3.5 border-b border-orange-100/80 flex items-center gap-3">
+                      <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#EE4D2D] to-[#FF7337] text-white text-base font-extrabold grid place-items-center shrink-0 shadow-sm shadow-orange-500/25">
+                        {avatarLetter}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold text-slate-900 truncate">
+                          {displayName}
+                        </div>
+                        {displaySub && (
+                          <div className="text-xs text-slate-400 truncate mt-0.5">
+                            {displaySub}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Menu Items */}
+                    <div className="py-1.5">
+                      {user.role === 'ADMIN' && (
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick('/admin', true)}
+                          className="w-full px-4 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-extrabold text-[#EE4D2D] bg-orange-50/70 hover:bg-orange-100/70 transition cursor-pointer"
+                        >
+                          <ShieldCheck className="w-[17px] h-[17px] shrink-0 text-[#EE4D2D]" />
+                          <span>Trang quản trị (Admin)</span>
+                        </button>
+                      )}
+                      {USER_DROPDOWN_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.to;
+                        return (
+                          <button
+                            key={item.to}
+                            type="button"
+                            onClick={() => handleNavClick(item.to, true)}
+                            className={`w-full px-4 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold transition cursor-pointer ${
+                              isActive
+                                ? 'bg-orange-50 text-[#EE4D2D]'
+                                : 'text-slate-700 hover:bg-orange-50/60 hover:text-[#EE4D2D]'
+                            }`}
+                          >
+                            <Icon
+                              className={`w-[17px] h-[17px] shrink-0 ${
+                                isActive ? 'text-[#EE4D2D]' : 'text-slate-400'
+                              }`}
+                            />
+                            <span>{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-orange-100/80 p-1.5">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={logoutMutation.isPending}
+                        className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left text-[13.5px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                      >
+                        <LogOut className="w-[17px] h-[17px] shrink-0" />
+                        <span>Đăng xuất</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </>
             ) : (
               <>

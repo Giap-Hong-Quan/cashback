@@ -11,22 +11,19 @@ import {
   ShoppingBag,
   X,
 } from 'lucide-react';
-import Navbar from '../../components/layout/Navbar';
-import PlatformIcon from '../../components/common/PlatformIcon';
-import { useOrdersQuery } from '../../hooks/useOrderHooks';
+import Navbar from '../../../components/layout/Navbar';
+import PlatformIcon from '../../../components/common/PlatformIcon';
+import { useOrdersQuery } from '../../../hooks/useOrderHooks';
 import type {
   OrderDisplayStatus,
   OrderTabKey,
   TransactionItem,
-} from '../../types/order.types';
+} from '../../../types/order.types';
 
 const formatVnd = (amount: number) => `${Math.floor(amount).toLocaleString('vi-VN')}đ`;
 
 const PLATFORM_NAME: Record<TransactionItem['platform'], string> = {
   shopee: 'Shopee',
-  shopee_food: 'ShopeeFood',
-  tiktok_shop: 'TikTok Shop',
-  lazada: 'Lazada',
 };
 
 const STATUS_STYLE: Record<

@@ -21,7 +21,7 @@ const orderSchema = new mongoose.Schema(
     },
     platform: {
       type: String,
-      enum: ['shopee', 'shopee_food', 'tiktok_shop', 'lazada'],
+      enum: ['shopee'],
       default: 'shopee',
       required: true,
     },
@@ -99,7 +99,7 @@ const orderSchema = new mongoose.Schema(
       default: 'PENDING',
       index: true,
     },
-    // Trạng thái hoàn tiền phía hệ thống CashBack
+    // Trạng thái hoàn tiền phía hệ thống HoanTienS
     cashbackStatus: {
       type: String,
       enum: ['PENDING', 'APPROVED', 'CREDITED', 'REJECTED', 'CLAWBACK'],
