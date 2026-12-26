@@ -8,21 +8,19 @@ import {
   Check,
   ClipboardPaste,
   Copy,
-  CreditCard,
   ExternalLink,
   Link2,
   Loader2,
   Lock,
-  ShoppingBag,
   ShoppingCart,
   Sparkles,
   Star,
   Wallet,
-  Zap,
 } from 'lucide-react';
 import { useAuth } from '../../../stores/authStore';
 import Navbar from '../../../components/layout/Navbar';
 import PlatformIcon from '../../../components/common/PlatformIcon';
+import HomeGuideSections from '../../components/HomeGuideSections';
 import {
   useConvertLinkMutation,
   useMyLinksQuery,
@@ -151,7 +149,7 @@ const DashboardPage = () => {
     convertedLink || previewOnly;
 
   return (
-    <div className="auth-mesh-bg min-h-screen flex flex-col">
+    <div className="auth-mesh-bg min-h-screen w-full overflow-x-hidden flex flex-col">
       <Navbar />
 
       {/* Main Hero + Link Converter */}
@@ -216,7 +214,7 @@ const DashboardPage = () => {
             <div className="mt-6 bg-white border border-orange-200/90 rounded-[26px] p-5 sm:p-6 shadow-[0_18px_48px_-18px_rgba(238,77,45,0.22)] text-left">
               {/* Khối trên: Ảnh sản phẩm + Tên + Tiền hoàn dự kiến */}
               <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
-                <div className="w-full sm:w-36 h-48 sm:h-36 rounded-2xl bg-[#FFF8F4] border border-orange-100 overflow-hidden grid place-items-center shrink-0">
+                <div className="w-36 h-36 mx-auto sm:mx-0 rounded-2xl bg-[#FFF8F4] border border-orange-100 overflow-hidden grid place-items-center shrink-0">
                   {activeCard.productImage ? (
                     <img
                       src={activeCard.productImage}
@@ -453,38 +451,8 @@ const DashboardPage = () => {
           </section>
         )}
 
-        {/* 3 Step Feature Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-12">
-          <div className="bg-white/90 border border-orange-100 rounded-2xl p-6 shadow-[0_4px_16px_-10px_rgba(238,77,45,0.08)]">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-[#EE4D2D] grid place-items-center mb-3.5">
-              <Zap className="w-5 h-5" />
-            </div>
-            <h3 className="text-[15.5px] font-bold text-slate-900 mb-1.5">1. Dán link trong 1 giây</h3>
-            <p className="text-[13.5px] text-slate-600 leading-relaxed">
-              Hỗ trợ cả link đầy đủ lẫn link rút gọn chia sẻ từ ứng dụng Shopee trên điện thoại.
-            </p>
-          </div>
-
-          <div className="bg-white/90 border border-orange-100 rounded-2xl p-6 shadow-[0_4px_16px_-10px_rgba(238,77,45,0.08)]">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-[#EE4D2D] grid place-items-center mb-3.5">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
-            <h3 className="text-[15.5px] font-bold text-slate-900 mb-1.5">2. Giữ nguyên Voucher sàn</h3>
-            <p className="text-[13.5px] text-slate-600 leading-relaxed">
-              Mua trực tiếp trên ứng dụng chính chủ, áp dụng đầy đủ Freeship &amp; mã giảm giá.
-            </p>
-          </div>
-
-          <div className="bg-white/90 border border-orange-100 rounded-2xl p-6 shadow-[0_4px_16px_-10px_rgba(238,77,45,0.08)]">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-[#EE4D2D] grid place-items-center mb-3.5">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <h3 className="text-[15.5px] font-bold text-slate-900 mb-1.5">3. Rút ngân hàng 0đ phí</h3>
-            <p className="text-[13.5px] text-slate-600 leading-relaxed">
-              Tiền cộng ví sau khi đơn hàng đối soát thành công. Rút tối thiểu 20.000đ, miễn phí chuyển khoản.
-            </p>
-          </div>
-        </section>
+        {/* Lộ trình hoàn tiền + Video hướng dẫn + 3 bước */}
+        <HomeGuideSections />
       </main>
     </div>
   );
