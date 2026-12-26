@@ -238,63 +238,175 @@ const OrdersPage = () => {
               </Link>
             </div>
           ) : (
-            <div className={`divide-y divide-orange-100/70 ${isFetching ? 'opacity-80' : ''}`}>
-              {items.map((item) => {
-                const st = STATUS_STYLE[item.displayStatus];
-                return (
-                  <div
-                    key={`${item.recordType}-${item.id}`}
-                    className="p-4 sm:px-5 grid grid-cols-1 md:grid-cols-[1fr_140px_185px_96px] gap-3 md:gap-4 items-center hover:bg-[#FFFBF8] transition"
-                  >
-                    {/* Col 1: Product & Code */}
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-14 h-14 rounded-xl bg-[#FFF7F2] border border-orange-100 overflow-hidden grid place-items-center shrink-0">
-                        {item.productImage ? (
-                          <img
-                            src={item.productImage}
-                            alt={item.productName}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <PlatformIcon platform="shopee" size="sm" />
-                        )}
-                      </div>
+            <>
+              {/* MOBILE VIEW (< md): Card tách khối 3 tầng gọn đẹp chuẩn app */}
+              <div
+                className={`md:hidden p-3 space-y-3 bg-[#FFFBF8] ${isFetching ? 'opacity-80' : ''}`}
+              >
+                {items.map((item) => {
+                  const st = STATUS_STYLE[item.displayStatus];
+                  const titleText =
+                    item.productName?.trim() || `Sản phẩm Shopee #${item.code}`;
+                  const isNegativeStatus =
+                    item.displayStatus === 'REJECTED' || item.displayStatus === 'CLAWBACK';
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                          <span className="px-2 py-0.5 rounded-md bg-[#EE4D2D] text-white text-[10.5px] font-bold">
+                  return (
+                    <div
+                      key={`m-${item.recordType}-${item.id}`}
+                      className="rounded-2xl bg-white border border-orange-100/90 p-3.5 shadow-[0_4px_16px_-10px_rgba(238,77,45,0.18)] space-y-3"
+                    >
+                      {/* Tầng 1: Sàn + Mã đơn | Trạng thái */}
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-orange-100/70">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="px-2 py-0.5 rounded-md bg-[#EE4D2D] text-white text-[10px] font-extrabold shrink-0">
                             {PLATFORM_NAME[item.platform]}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[11px] font-semibold">
-                            # {item.code}
+                          <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[10.5px] font-semibold truncate">
+                            #{item.code}
                           </span>
                         </div>
 
-                        <div className="text-[13.5px] font-bold text-slate-900 line-clamp-1">
-                          {item.productName}
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold shrink-0 ${st.pill}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
+                          {st.label}
+                        </span>
+                      </div>
+
+                      {/* Tầng 2: Ảnh sản phẩm | Tên + Thời gian + Link mua */}
+                      <div className="flex items-start gap-3">
+                        <div className="w-16 h-16 rounded-xl bg-[#FFF7F2] border border-orange-100 overflow-hidden grid place-items-center shrink-0">
+                          {item.productImage ? (
+                            <img
+                              src={item.productImage}
+                              alt={titleText}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <PlatformIcon platform="shopee" size="sm" />
+                          )}
                         </div>
 
-                        {item.buyUrl && (
-                          <a
-                            href={item.buyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#EE4D2D] hover:underline"
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13.5px] font-bold text-slate-900 leading-snug line-clamp-2">
+                            {titleText}
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                            <span className="text-[11px] text-slate-400 tabular-nums">
+                              {dayjs(item.occurredAt).format('DD/MM/YYYY HH:mm')}
+                            </span>
+                            {item.buyUrl && (
+                              <a
+                                href={item.buyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#EE4D2D]"
+                              >
+                                Link mua hàng
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Tầng 3: Tiền hoàn | Nút Xem chi tiết */}
+                      <div className="pt-2.5 border-t border-orange-100/70 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-[10.5px] font-semibold text-slate-400">
+                            Tiền hoàn ({item.isEstimated ? 'Ước tính' : 'Thực nhận'})
+                          </div>
+                          <div
+                            className={`text-[15px] font-extrabold tabular-nums leading-tight mt-0.5 ${
+                              isNegativeStatus
+                                ? 'text-slate-400 line-through'
+                                : 'text-emerald-600'
+                            }`}
                           >
-                            Link mua hàng
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
+                            {item.cashbackAmount > 0
+                              ? `${item.isEstimated ? '~' : '+'}${formatVnd(item.cashbackAmount)}`
+                              : '--'}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem(item)}
+                          className="px-3.5 py-2 rounded-xl bg-[#FFF4EE] border border-orange-200/80 text-[#EE4D2D] hover:bg-orange-100/80 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Chi tiết
+                        </button>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
 
-                    {/* Col 2: Cashback Amount */}
-                    <div className="flex md:flex-col items-center justify-between md:justify-center md:text-center">
-                      <span className="md:hidden text-xs text-slate-400">Tiền hoàn:</span>
-                      <div>
+              {/* DESKTOP VIEW (>= md): Bảng 4 cột thẳng hàng, rõ ràng */}
+              <div
+                className={`hidden md:block divide-y divide-orange-100/80 ${isFetching ? 'opacity-80' : ''}`}
+              >
+                {items.map((item) => {
+                  const st = STATUS_STYLE[item.displayStatus];
+                  const titleText =
+                    item.productName?.trim() || `Sản phẩm Shopee #${item.code}`;
+                  const isNegativeStatus =
+                    item.displayStatus === 'REJECTED' || item.displayStatus === 'CLAWBACK';
+
+                  return (
+                    <div
+                      key={`d-${item.recordType}-${item.id}`}
+                      className="px-5 py-4 grid grid-cols-[1fr_140px_185px_96px] gap-4 items-center hover:bg-[#FFFBF8] transition"
+                    >
+                      {/* Col 1: Product & Code */}
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-14 h-14 rounded-xl bg-[#FFF7F2] border border-orange-100 overflow-hidden grid place-items-center shrink-0">
+                          {item.productImage ? (
+                            <img
+                              src={item.productImage}
+                              alt={titleText}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <PlatformIcon platform="shopee" size="sm" />
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span className="px-2 py-0.5 rounded-md bg-[#EE4D2D] text-white text-[10.5px] font-bold">
+                              {PLATFORM_NAME[item.platform]}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[11px] font-semibold">
+                              #{item.code}
+                            </span>
+                          </div>
+
+                          <div className="text-[13.5px] font-bold text-slate-900 line-clamp-1">
+                            {titleText}
+                          </div>
+
+                          {item.buyUrl && (
+                            <a
+                              href={item.buyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#EE4D2D] hover:underline"
+                            >
+                              Link mua hàng
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Col 2: Cashback Amount */}
+                      <div className="text-center">
                         <div
-                          className={`text-sm sm:text-[15px] font-extrabold tabular-nums ${
-                            item.displayStatus === 'REJECTED' || item.displayStatus === 'CLAWBACK'
+                          className={`text-[15px] font-extrabold tabular-nums ${
+                            isNegativeStatus
                               ? 'text-slate-400 line-through'
                               : 'text-emerald-600'
                           }`}
@@ -303,40 +415,40 @@ const OrdersPage = () => {
                             ? `${item.isEstimated ? '~' : '+'}${formatVnd(item.cashbackAmount)}`
                             : '--'}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-slate-400 mt-0.5">
                           {item.isEstimated ? 'Ước tính' : 'Thực nhận'}
                         </div>
                       </div>
-                    </div>
 
-                    {/* Col 3: Status & Date */}
-                    <div className="flex md:flex-col items-center justify-between md:justify-center gap-1">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${st.pill}`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
-                        {st.label}
-                      </span>
-                      <span className="text-[11px] text-slate-400 tabular-nums">
-                        {dayjs(item.occurredAt).format('DD/MM/YYYY HH:mm')}
-                      </span>
-                    </div>
+                      {/* Col 3: Status & Date */}
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${st.pill}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
+                          {st.label}
+                        </span>
+                        <span className="text-[11px] text-slate-400 tabular-nums">
+                          {dayjs(item.occurredAt).format('DD/MM/YYYY HH:mm')}
+                        </span>
+                      </div>
 
-                    {/* Col 4: View Detail Button */}
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedItem(item)}
-                        className="w-full md:w-auto px-3.5 py-2 rounded-xl bg-[#FFF4EE] border border-orange-200/80 text-[#EE4D2D] hover:bg-orange-100/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        Xem
-                      </button>
+                      {/* Col 4: View Detail Button */}
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem(item)}
+                          className="px-3.5 py-2 rounded-xl bg-[#FFF4EE] border border-orange-200/80 text-[#EE4D2D] hover:bg-orange-100/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Xem
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </section>
       </main>
