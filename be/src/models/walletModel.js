@@ -1,11 +1,5 @@
 import mongoose from 'mongoose';
 
-const toIntVnd = (val) => {
-  const num = Number(val);
-  if (!Number.isFinite(num) || num < 0) return 0;
-  return Math.floor(num);
-};
-
 const walletSchema = new mongoose.Schema(
   {
     userId: {
@@ -15,29 +9,26 @@ const walletSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    // Số dư khả dụng (rút được) — chỉ được cập nhật qua WalletService trong transaction
+    // Số dư khả dụng (rút được) — luôn là số nguyên VNĐ, chỉ cập nhật qua WalletService trong transaction
     availableBalance: {
       type: Number,
       required: true,
       default: 0,
       min: 0,
-      set: toIntVnd,
     },
-    // Tổng tiền hoàn & thưởng đã nhận từ trước tới nay
+    // Tổng tiền hoàn & thưởng đã nhận từ trước tới nay (VNĐ)
     totalEarned: {
       type: Number,
       required: true,
       default: 0,
       min: 0,
-      set: toIntVnd,
     },
-    // Tổng số tiền đã rút thành công về ngân hàng
+    // Tổng số tiền đã rút thành công về ngân hàng (VNĐ)
     totalWithdrawn: {
       type: Number,
       required: true,
       default: 0,
       min: 0,
-      set: toIntVnd,
     },
   },
   { timestamps: true }
