@@ -16,6 +16,9 @@ import { initSocket } from './configs/socket.js';
 
 const app = express();
 
+// Tin tưởng Nginx reverse proxy trên VPS để đọc đúng IP thật & cookie Secure
+app.set('trust proxy', 1);
+
 app.use(cors({
   origin: true,
   credentials: true,
