@@ -1,0 +1,43 @@
+name: Deploy Backend to VPS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'be/**'
+      - '.github/workflows/deploy-be.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Check syntax & Deploy BE
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax check Backend files
+        run: |
+          find be/src -name "*.js" -print0 | xargs -0 -n1 node --check
+
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script: |
+            set -e
+            cd /var/www/hoantiens
+            git pull origin main
+            cd be
+            npm ci --omit=dev
+            pm2 reload hoantiens-be --update-env || pm2 start src/server.js --name hoantiens-be
+            pm2 save
