@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import {
   Activity,
   CheckCircle2,
@@ -13,20 +12,13 @@ import {
   Wallet,
 } from 'lucide-react';
 
-/**
- * Khi bạn có link video hướng dẫn (YouTube embed dạng https://www.youtube.com/embed/VIDEO_ID),
- * chỉ cần dán vào biến dưới đây là khung video tự phát YouTube ngay!
- */
-const GUIDE_VIDEO_EMBED_URL = '';
+const GUIDE_VIDEO_EMBED_URL =
+  'https://www.youtube.com/embed/Dnz0h8cZVS8?autoplay=1&rel=0&playsinline=1';
 
 const HomeGuideSections = () => {
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
 
   const handlePlayVideo = () => {
-    if (!GUIDE_VIDEO_EMBED_URL) {
-      toast('Video hướng dẫn sử dụng HoanTienS đang được cập nhật!', { icon: '🎬' });
-      return;
-    }
     setIsPlayingVideo(true);
   };
 
@@ -135,72 +127,38 @@ const HomeGuideSections = () => {
           </p>
         </div>
 
-        {/* Video Guide Area */}
-        <div className="mt-8 sm:mt-10 max-w-[780px] mx-auto">
-          <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#EE4D2D] mb-3">
+        {/* Video Guide Area (YouTube Shorts 9:16) */}
+        <div className="mt-8 sm:mt-10 flex flex-col items-center">
+          <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#EE4D2D] mb-4">
             <PlayCircle className="w-4 h-4" />
             Video hướng dẫn sử dụng HoanTienS
           </div>
 
-          <div className="relative aspect-video w-full rounded-[24px] overflow-hidden border border-orange-200/80 shadow-[0_20px_50px_-18px_rgba(238,77,45,0.35)] bg-slate-950">
-            {isPlayingVideo && GUIDE_VIDEO_EMBED_URL ? (
+          <div className="relative w-full max-w-[310px] sm:max-w-[340px] aspect-[9/16] rounded-[28px] overflow-hidden border-4 border-white ring-1 ring-orange-200/80 shadow-[0_24px_56px_-18px_rgba(238,77,45,0.4)] bg-slate-950">
+            {isPlayingVideo ? (
               <iframe
                 src={GUIDE_VIDEO_EMBED_URL}
                 title="Video hướng dẫn sử dụng HoanTienS"
                 className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
             ) : (
               <button
                 type="button"
                 onClick={handlePlayVideo}
-                className="group relative w-full h-full text-left cursor-pointer overflow-hidden bg-gradient-to-br from-[#C82A0C] via-[#EE4D2D] to-[#FF7B3B] flex flex-col justify-between p-5 sm:p-8"
+                aria-label="Phát video hướng dẫn sử dụng HoanTienS"
+                className="group relative w-full h-full block cursor-pointer overflow-hidden"
               >
-                {/* Background soft glow */}
-                <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-amber-300/25 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-black/20 blur-3xl" />
-
-                {/* Top row */}
-                <div className="relative z-10 flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-extrabold">
-                    HoanTien<span className="text-amber-200">S</span>
-                    <span className="hidden sm:inline font-medium text-orange-100 border-l border-white/25 pl-2">
-                      Mua sắm thông minh • Hoàn tiền mỗi ngày
-                    </span>
-                  </div>
-
-                  <span className="px-3 py-1 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm">
-                    Dễ hiểu • Tiết kiệm tối đa
-                  </span>
-                </div>
-
-                {/* Center Play Button + Headline */}
-                <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5 my-auto py-3">
-                  <div className="text-center sm:text-left">
-                    <div className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight text-white drop-shadow-xs leading-tight">
-                      HƯỚNG DẪN SỬ DỤNG
-                      <span className="block text-amber-200">HOANTIENS.ONLINE</span>
-                    </div>
-                    <div className="mt-3 hidden sm:flex flex-wrap gap-2 text-xs font-bold text-white/95">
-                      <span className="px-2.5 py-1 rounded-lg bg-black/20">1. Đăng ký tài khoản</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-black/20">2. Dán link Shopee</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-black/20">3. Rút tiền 0đ phí</span>
-                    </div>
-                  </div>
-
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-[#EE4D2D] grid place-items-center shadow-2xl shadow-black/30 ring-8 ring-white/25 group-hover:scale-105 transition shrink-0">
+                <img
+                  src="/guide-thumb.jpg"
+                  alt="Hướng dẫn mua Shopee được hoàn tiền tại HoanTienS"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
+                />
+                <div className="absolute inset-0 bg-black/15 group-hover:bg-black/25 transition flex items-center justify-center">
+                  <span className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-white/95 text-[#EE4D2D] grid place-items-center shadow-2xl shadow-black/35 ring-8 ring-white/30 group-hover:scale-110 transition">
                     <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-[#EE4D2D] ml-1" />
-                  </div>
-                </div>
-
-                {/* Bottom CTA bar */}
-                <div className="relative z-10 flex items-center justify-between text-xs text-orange-50/90 font-semibold">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/25 border border-white/20 text-white font-bold">
-                    <PlayCircle className="w-3.5 h-3.5 text-amber-300" />
-                    Xem ngay video hướng dẫn
                   </span>
-                  <span className="hidden sm:inline">Hoàn tiền Shopee tự động</span>
                 </div>
               </button>
             )}
