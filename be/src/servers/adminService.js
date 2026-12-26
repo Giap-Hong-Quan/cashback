@@ -5,6 +5,7 @@ import Wallet from '../models/walletModel.js';
 import Order from '../models/orderModel.js';
 import Withdrawal from '../models/withdrawalModel.js';
 import DailyCheckin from '../models/checkinModel.js';
+import TaskClaim from '../models/taskClaimModel.js';
 import AdminAuditLog from '../models/adminAuditLogModel.js';
 
 export const getAdminOverview = async () => {
@@ -13,6 +14,7 @@ export const getAdminOverview = async () => {
     walletAgg,
     pendingWdAgg,
     checkinAgg,
+    taskClaimAgg,
     totalUsers,
     totalOrders,
     recentPendingWithdrawals,
@@ -20,13 +22,13 @@ export const getAdminOverview = async () => {
     Order.aggregate([
       {
         $match: {
-          cashbackStatus: { $in: ['PENDING', 'APPROVED'] },
+          cashbackStatus: { $in: ['PENDING', 'APPROVED', 'CREDITED'] },
         },
       },
       {
         $group: {
           _id: null,
-          grossCommission: { $sum: '$commissionAmount' },
+          grossCommission: { $sum: '$platformCommission' },
           totalUserCashback: { $sum: '$cashbackAmount' },
         },
       },
@@ -61,6 +63,14 @@ export const getAdminOverview = async () => {
         },
       },
     ]),
+    TaskClaim.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalTaskBonus: { $sum: '$rewardAmount' },
+        },
+      },
+    ]),
     User.countDocuments({}),
     Order.countDocuments({}),
     Withdrawal.find({ status: 'PENDING' })
@@ -73,7 +83,11 @@ export const getAdminOverview = async () => {
   const grossCommission = Math.floor(orderAgg[0]?.grossCommission || 0);
   const totalUserCashback = Math.floor(orderAgg[0]?.totalUserCashback || 0);
   const totalCheckinBonus = Math.floor(checkinAgg[0]?.totalCheckinBonus || 0);
-  const netProfit = Math.max(0, grossCommission - totalUserCashback - totalCheckinBonus);
+  const totalTaskBonus = Math.floor(taskClaimAgg[0]?.totalTaskBonus || 0);
+  const netProfit = Math.max(
+    0,
+    grossCommission - totalUserCashback - totalCheckinBonus - totalTaskBonus
+  );
 
   // Thống kê 7 ngày gần nhất từ Order
   const startDate = new Date();
@@ -84,7 +98,7 @@ export const getAdminOverview = async () => {
     {
       $match: {
         createdAt: { $gte: startDate },
-        cashbackStatus: { $in: ['PENDING', 'APPROVED'] },
+        cashbackStatus: { $in: ['PENDING', 'APPROVED', 'CREDITED'] },
       },
     },
     {
@@ -96,7 +110,7 @@ export const getAdminOverview = async () => {
             timezone: '+07:00',
           },
         },
-        gross: { $sum: '$commissionAmount' },
+        gross: { $sum: '$platformCommission' },
         userShare: { $sum: '$cashbackAmount' },
       },
     },
@@ -178,7 +192,7 @@ export const listAdminOrders = async (query) => {
       productImage: o.productImage,
       shopName: o.shopName,
       orderAmount: o.orderAmount,
-      commissionAmount: o.commissionAmount,
+      commissionAmount: o.platformCommission || 0,
       cashbackAmount: o.cashbackAmount,
       cashbackStatus: o.cashbackStatus,
       orderedAt: o.orderedAt || o.createdAt,

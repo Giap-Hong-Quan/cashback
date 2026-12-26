@@ -1,17 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  ArrowDownToLine,
-  Bell,
-  Bookmark,
   CalendarCheck,
   ChevronRight,
   Gift,
-  Headphones,
-  History,
   LogOut,
   ShoppingBag,
-  UserCircle,
   Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -37,83 +31,36 @@ const MENU_GROUPS: MoreMenuGroup[] = [
     title: 'Ví & Giao dịch',
     items: [
       {
-        label: 'Ví của tôi',
-        description: 'Xem số dư khả dụng & chờ duyệt',
+        label: 'Ví & Rút tiền ngân hàng',
+        description: 'Xem số dư, rút miễn phí & biến động số dư',
         to: '/wallet',
         icon: Wallet,
         requiresAuth: true,
       },
       {
-        label: 'Rút tiền ngân hàng',
-        description: 'Rút miễn phí về tài khoản ngân hàng',
-        to: '/withdrawals',
-        icon: ArrowDownToLine,
-        requiresAuth: true,
-      },
-      {
-        label: 'Biến động số dư',
-        description: 'Lịch sử cộng tiền & giao dịch ví',
-        to: '/wallet/transactions',
-        icon: History,
+        label: 'Đơn hàng hoàn tiền',
+        description: 'Theo dõi trạng thái đối soát đơn Shopee',
+        to: '/orders',
+        icon: ShoppingBag,
         requiresAuth: true,
       },
     ],
   },
   {
-    title: 'Mua sắm & Nhận thưởng',
+    title: 'Nhận thưởng',
     items: [
       {
-        label: 'Đơn hàng hoàn tiền',
-        description: 'Theo dõi trạng thái đối soát đơn',
-        to: '/orders',
-        icon: ShoppingBag,
-        requiresAuth: true,
-      },
-      {
-        label: 'Sản phẩm đã lưu',
-        description: 'Danh sách sản phẩm quan tâm',
-        to: '/saved-products',
-        icon: Bookmark,
-        requiresAuth: true,
-      },
-      {
         label: 'Điểm danh hằng ngày',
-        description: 'Chuỗi 7 ngày nhận thưởng vào ví',
+        description: 'Điểm danh 7 mốc nhận thưởng vào ví',
         to: '/checkin',
         icon: CalendarCheck,
         requiresAuth: true,
       },
       {
-        label: 'Nhận thưởng & Nhiệm vụ',
-        description: 'Làm nhiệm vụ, đổi mã giftcode',
+        label: 'Nhiệm vụ đơn hàng',
+        description: 'Hoàn thành mốc đơn Shopee nhận thưởng cộng ví',
         to: '/tasks',
         icon: Gift,
-        requiresAuth: true,
-      },
-    ],
-  },
-  {
-    title: 'Tài khoản & Hỗ trợ',
-    items: [
-      {
-        label: 'Hồ sơ cá nhân',
-        description: 'Thông tin cá nhân & STK ngân hàng',
-        to: '/profile',
-        icon: UserCircle,
-        requiresAuth: true,
-      },
-      {
-        label: 'Thông báo',
-        description: 'Cập nhật đơn hàng & biến động ví',
-        to: '/notifications',
-        icon: Bell,
-        requiresAuth: true,
-      },
-      {
-        label: 'Hỗ trợ & Khiếu nại',
-        description: 'Báo thiếu đơn, giải đáp thắc mắc',
-        to: '/support',
-        icon: Headphones,
         requiresAuth: true,
       },
     ],

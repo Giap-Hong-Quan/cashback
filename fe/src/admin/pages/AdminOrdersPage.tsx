@@ -8,6 +8,7 @@ const formatVnd = (n: number) => `${Math.floor(n).toLocaleString('vi-VN')}đ`;
 const ORDER_STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   PENDING: { label: 'Chờ duyệt', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
   APPROVED: { label: 'Đã duyệt', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  CREDITED: { label: 'Đã cộng ví', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   REJECTED: { label: 'Từ chối', cls: 'bg-red-50 text-red-700 border-red-200' },
   CLAWBACK: { label: 'Đã thu hồi', cls: 'bg-orange-50 text-orange-700 border-orange-200' },
 };
@@ -28,7 +29,7 @@ const AdminOrdersPage = () => {
           {[
             { key: undefined, label: 'Tất cả' },
             { key: 'PENDING', label: 'Chờ duyệt' },
-            { key: 'APPROVED', label: 'Đã duyệt' },
+            { key: 'CREDITED', label: 'Đã cộng ví' },
             { key: 'REJECTED', label: 'Từ chối' },
             { key: 'CLAWBACK', label: 'Thu hồi' },
           ].map((t) => (

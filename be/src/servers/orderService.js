@@ -5,6 +5,11 @@ import AffiliateLink from '../models/affiliateLinkModel.js';
 import User from '../models/userModel.js';
 import Logger from '../utils/logging.js';
 import { createNotification } from './notificationService.js';
+import {
+  creditWallet,
+  debitWallet,
+  runInOptionalTransaction,
+} from './walletService.js';
 
 const ADDLIVETAG_CONVERSIONS_URL = 'https://addlivetag.com/api/v1/conversions.php';
 
@@ -212,40 +217,72 @@ export const upsertSyncedOrder = async (payload) => {
   const existing = await Order.findOne({ platform, externalOrderId });
 
   if (!existing) {
-    const created = await Order.create({
-      userId,
-      affiliateLinkId,
-      platform,
-      externalOrderId,
-      subId,
-      externalItemId,
-      shopId,
-      shopName,
-      productName: productName || `Đơn hàng Shopee #${externalOrderId}`,
-      productImage,
-      quantity,
-      orderAmount,
-      platformCommission,
-      cashbackAmount: targetCashbackStatus === 'REJECTED' ? 0 : cashbackAmount,
-      userShareRate: shareRate,
-      platformStatus,
-      cashbackStatus: targetCashbackStatus,
-      syncSource,
-      orderedAt,
-      completedAt: platformStatus === 'COMPLETED' ? new Date() : null,
-      rawPayload,
+    const shouldAutoCredit = targetCashbackStatus === 'APPROVED' && cashbackAmount > 0;
+    const finalStatus = shouldAutoCredit ? 'CREDITED' : targetCashbackStatus;
+
+    const created = await runInOptionalTransaction(async (session) => {
+      const [doc] = await Order.create(
+        [
+          {
+            userId,
+            affiliateLinkId,
+            platform,
+            externalOrderId,
+            subId,
+            externalItemId,
+            shopId,
+            shopName,
+            productName: productName || `Đơn hàng Shopee #${externalOrderId}`,
+            productImage,
+            quantity,
+            orderAmount,
+            platformCommission,
+            cashbackAmount: targetCashbackStatus === 'REJECTED' ? 0 : cashbackAmount,
+            userShareRate: shareRate,
+            platformStatus,
+            cashbackStatus: finalStatus,
+            syncSource,
+            orderedAt,
+            completedAt: platformStatus === 'COMPLETED' ? new Date() : null,
+            creditedAt: shouldAutoCredit ? new Date() : null,
+            rawPayload,
+          },
+        ],
+        session ? { session } : undefined
+      );
+
+      if (shouldAutoCredit) {
+        await creditWallet({
+          userId,
+          amount: cashbackAmount,
+          type: 'CASHBACK_CREDIT',
+          referenceType: 'ORDER',
+          referenceId: String(doc._id),
+          description: `Hoàn tiền đơn Shopee #${externalOrderId}`,
+          incrementTotalEarned: true,
+          session,
+        });
+      }
+
+      return doc;
     });
+
     await createNotification({
       userId,
       type: 'ORDER',
-      title: `Đơn Shopee #${externalOrderId} đã được ghi nhận`,
-      message: `${created.productName} • Hoàn dự kiến +${created.cashbackAmount.toLocaleString('vi-VN')}đ.`,
-      link: '/orders',
+      title: shouldAutoCredit
+        ? `Đã cộng +${created.cashbackAmount.toLocaleString('vi-VN')}đ đơn Shopee #${externalOrderId}`
+        : `Đơn Shopee #${externalOrderId} đã được ghi nhận`,
+      message: shouldAutoCredit
+        ? `${created.productName} • Tiền hoàn đã cộng vào Số dư khả dụng.`
+        : `${created.productName} • Hoàn dự kiến +${created.cashbackAmount.toLocaleString('vi-VN')}đ.`,
+      link: shouldAutoCredit ? '/wallet' : '/orders',
     });
     return { action: 'created', order: created };
   }
 
   const prevStatus = existing.cashbackStatus;
+  const prevCashbackAmount = existing.cashbackAmount || 0;
   // Không hạ cấp đơn đã CREDITED xuống PENDING/APPROVED; nếu sàn hủy sau khi đã cộng tiền -> CLAWBACK
   let nextCashbackStatus = existing.cashbackStatus;
   if (existing.cashbackStatus === 'CREDITED') {
@@ -256,25 +293,75 @@ export const upsertSyncedOrder = async (payload) => {
     nextCashbackStatus = targetCashbackStatus;
   }
 
-  existing.platformStatus = platformStatus;
-  existing.cashbackStatus = nextCashbackStatus;
-  existing.orderAmount = orderAmount;
-  existing.platformCommission = platformCommission;
-  existing.cashbackAmount =
-    nextCashbackStatus === 'REJECTED' || nextCashbackStatus === 'CLAWBACK'
-      ? 0
-      : cashbackAmount;
-  if (affiliateLinkId && !existing.affiliateLinkId) {
-    existing.affiliateLinkId = affiliateLinkId;
+  const shouldCreditNow =
+    prevStatus !== 'CREDITED' &&
+    nextCashbackStatus === 'APPROVED' &&
+    cashbackAmount > 0;
+  if (shouldCreditNow) {
+    nextCashbackStatus = 'CREDITED';
   }
-  if (platformStatus === 'COMPLETED' && !existing.completedAt) {
-    existing.completedAt = new Date();
-  }
-  existing.rawPayload = rawPayload;
-  await existing.save();
+
+  const shouldClawbackNow =
+    prevStatus === 'CREDITED' &&
+    nextCashbackStatus === 'CLAWBACK' &&
+    prevCashbackAmount > 0;
+
+  await runInOptionalTransaction(async (session) => {
+    existing.platformStatus = platformStatus;
+    existing.cashbackStatus = nextCashbackStatus;
+    existing.orderAmount = orderAmount;
+    existing.platformCommission = platformCommission;
+    existing.cashbackAmount =
+      nextCashbackStatus === 'REJECTED' || nextCashbackStatus === 'CLAWBACK'
+        ? 0
+        : cashbackAmount;
+    if (affiliateLinkId && !existing.affiliateLinkId) {
+      existing.affiliateLinkId = affiliateLinkId;
+    }
+    if (platformStatus === 'COMPLETED' && !existing.completedAt) {
+      existing.completedAt = new Date();
+    }
+    if (shouldCreditNow && !existing.creditedAt) {
+      existing.creditedAt = new Date();
+    }
+    existing.rawPayload = rawPayload;
+    await existing.save(session ? { session } : undefined);
+
+    if (shouldCreditNow) {
+      await creditWallet({
+        userId: existing.userId,
+        amount: cashbackAmount,
+        type: 'CASHBACK_CREDIT',
+        referenceType: 'ORDER',
+        referenceId: String(existing._id),
+        description: `Hoàn tiền đơn Shopee #${externalOrderId}`,
+        incrementTotalEarned: true,
+        session,
+      });
+    }
+
+    if (shouldClawbackNow) {
+      try {
+        await debitWallet({
+          userId: existing.userId,
+          amount: prevCashbackAmount,
+          type: 'CASHBACK_CLAWBACK',
+          referenceType: 'ORDER',
+          referenceId: String(existing._id),
+          description: `Thu hồi hoàn tiền đơn Shopee #${externalOrderId} bị hủy/hoàn trả`,
+          session,
+        });
+      } catch (err) {
+        Logger.warn(
+          `Clawback order #${externalOrderId} không đủ số dư ví để trừ tự động (${prevCashbackAmount}đ): ${err.message}`
+        );
+      }
+    }
+  });
 
   if (prevStatus !== nextCashbackStatus) {
     const statusTextMap = {
+      CREDITED: `Đã cộng +${existing.cashbackAmount.toLocaleString('vi-VN')}đ đơn Shopee #${externalOrderId}`,
       APPROVED: `Đơn #${externalOrderId} đã được duyệt (+${existing.cashbackAmount.toLocaleString('vi-VN')}đ)`,
       REJECTED: `Đơn #${externalOrderId} bị từ chối/hủy (0đ hoàn tiền)`,
       CLAWBACK: `Đơn #${externalOrderId} bị thu hồi hoàn tiền do hoàn trả hàng`,
@@ -286,12 +373,25 @@ export const upsertSyncedOrder = async (payload) => {
         type: 'ORDER',
         title,
         message: existing.productName,
-        link: '/orders',
+        link: nextCashbackStatus === 'CREDITED' ? '/wallet' : '/orders',
       });
     }
   }
 
   return { action: 'updated', order: existing };
+};
+
+const parseExternalDate = (val) => {
+  if (!val) return new Date();
+  if (typeof val === 'number') {
+    return new Date(val < 1e12 ? val * 1000 : val);
+  }
+  const asNum = Number(val);
+  if (Number.isFinite(asNum) && /^\d+$/.test(String(val).trim())) {
+    return new Date(asNum < 1e12 ? asNum * 1000 : asNum);
+  }
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? new Date() : d;
 };
 
 /**
@@ -374,10 +474,14 @@ export const syncOrdersFromAddlivetag = async ({ from, to, accountId } = {}) => 
         quantity: Number(row.qty || row.quantity || 1),
         orderAmount: Number(row.gmv || row.order_amount || row.actual_amount || 0),
         platformCommission: Number(
-          row.estimated_total_commission ?? row.net_commission ?? row.commission ?? 0
+          row.net_commission ??
+            row.actual_commission ??
+            row.estimated_total_commission ??
+            row.commission ??
+            0
         ),
         rawStatus: row.status || row.order_status || 'PENDING',
-        orderedAt: row.purchase_time ? new Date(row.purchase_time) : new Date(),
+        orderedAt: parseExternalDate(row.purchase_time || row.order_time),
         syncSource: 'addlivetag',
         rawPayload: row,
       });

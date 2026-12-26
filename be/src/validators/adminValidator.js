@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const adminOrdersQuerySchema = z.object({
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'CLAWBACK']).optional(),
+  status: z.enum(['PENDING', 'APPROVED', 'CREDITED', 'REJECTED', 'CLAWBACK']).optional(),
   search: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),

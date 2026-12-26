@@ -67,7 +67,7 @@ export interface AdminOrderItem {
   orderAmount: number;
   commissionAmount: number;
   cashbackAmount: number;
-  cashbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CLAWBACK';
+  cashbackStatus: 'PENDING' | 'APPROVED' | 'CREDITED' | 'REJECTED' | 'CLAWBACK';
   orderedAt: string;
   user?: AdminUserBrief | null;
 }

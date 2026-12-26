@@ -13,7 +13,6 @@ import {
   LogOut,
   ShieldCheck,
   ShoppingBag,
-  User,
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../stores/authStore';
@@ -54,9 +53,10 @@ const MORE_SUB_PATHS = [
 ];
 
 const USER_DROPDOWN_ITEMS = [
-  { label: 'Ví của tôi', to: '/wallet', icon: LayoutGrid },
-  { label: 'Cấu hình hồ sơ', to: '/profile', icon: User },
+  { label: 'Ví & Rút tiền', to: '/wallet', icon: LayoutGrid },
   { label: 'Lịch sử hoàn tiền', to: '/orders', icon: History },
+  { label: 'Điểm danh', to: '/checkin', icon: CalendarCheck },
+  { label: 'Nhận thưởng', to: '/tasks', icon: Gift },
 ];
 
 const Navbar = () => {
