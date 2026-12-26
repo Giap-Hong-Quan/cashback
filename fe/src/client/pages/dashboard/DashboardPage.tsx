@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
@@ -112,10 +112,22 @@ const DashboardPage = () => {
       if (text) {
         const trimmed = text.trim();
         setProductUrl(trimmed);
-        toast.success('Đã dán link từ clipboard');
+        if (!isSubmitting) {
+          submitUrl(trimmed);
+        }
       }
     } catch {
       toast.error('Trình duyệt chưa cấp quyền đọc clipboard');
+    }
+  };
+
+  const handleInputPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text')?.trim();
+    if (!pasted) return;
+    e.preventDefault();
+    setProductUrl(pasted);
+    if (!isSubmitting) {
+      submitUrl(pasted);
     }
   };
 
@@ -168,6 +180,7 @@ const DashboardPage = () => {
                   type="text"
                   value={productUrl}
                   onChange={(e) => setProductUrl(e.target.value)}
+                  onPaste={handleInputPaste}
                   placeholder="Dán link sản phẩm Shopee (shopee.vn hoặc s.shopee.vn)..."
                   className="w-full h-10 bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400"
                 />
